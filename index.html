@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Major & Minor Relative Chords (Bold Title)</title>
+    <style>
+        :root {
+            --bg-color: #1e1e24;
+            --text-color: #f0f0f0;
+            --panel-bg: #2b2b36;
+            
+            /* Palette */
+            --color-major-root: #2980b9; /* Blue (Static Key) */
+            --color-minor-root: #e67e22; /* Orange (Static Key) */
+            --color-active: #2ecc71;      /* Green (Other Keys) */
+            
+            /* Brighter Colors for Text & Active Keys */
+            --color-major-active: #5dade2; 
+            --color-minor-active: #f39c12;
+
+            --key-white: #ffffff;
+            --key-black: #111111;
+            --key-border: #ccc;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { font-weight: 300; letter-spacing: 1px; margin-bottom: 10px; }
+        p.subtitle { color: #aaa; font-size: 0.9rem; max-width: 600px; margin: 0 auto; }
+
+        /* Mode Switcher */
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            background: var(--panel-bg);
+            padding: 5px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+        .mode-option {
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #888;
+            transition: all 0.3s;
+        }
+        .mode-option.active {
+            background: var(--color-active);
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Tutor Section */
+        .tutor-panel {
+            background: #34495e;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+            border-left: 5px solid var(--color-minor-active);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tutor-title { font-weight: bold; margin-bottom: 10px; color: #fff; font-size: 1.2rem; }
+        
+        .tutor-text {
+            margin-bottom: 20px; 
+            color: #ecf0f1; 
+            font-size: 1.1rem; 
+            line-height: 1.6; 
+            min-height: 80px;
+        }
+        
+        .text-highlight-major { color: var(--color-major-active); font-weight: bold; }
+        .text-highlight-minor { color: var(--color-minor-active); font-weight: bold; }
+        
+        .key-selector {
+            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .key-btn {
+            background: rgba(255,255,255,0.1); color: #ccc;
+            border: 1px solid rgba(255,255,255,0.2); 
+            padding: 6px 12px; border-radius: 4px;
+            font-size: 0.85rem; cursor: pointer; font-weight: 600;
+            transition: all 0.2s;
+        }
+        .key-btn:hover, .key-btn.active-tutor {
+            background: var(--color-major-active); color: #000; border-color: var(--color-major-active);
+        }
+
+        /* Controls Area */
+        .controls {
+            background: var(--panel-bg);
+            padding: 15px 20px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            margin-bottom: 20px; text-align: center;
+            width: 100%; max-width: 900px;
+            display: flex; justify-content: center; align-items: center;
+            flex-wrap: wrap; gap: 15px;
+        }
+
+        .btn-main {
+            background: var(--color-active); color: white;
+            border: none; padding: 10px 24px; border-radius: 6px;
+            font-size: 1rem; cursor: pointer; font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-main:hover { background: #27ae60; }
+        
+        .btn-lesson {
+            border: none; padding: 10px 24px; border-radius: 6px;
+            font-size: 1rem; cursor: pointer; font-weight: bold;
+            transition: background 0.2s;
+        }
+        
+        /* Specific Colors for Lesson Buttons */
+        .btn-lesson-major { background: var(--color-major-active); color: white; }
+        .btn-lesson-major:hover { background: #3498db; }
+        .btn-lesson-major:disabled { background: #555; cursor: not-allowed; opacity: 0.7; }
+
+        .btn-lesson-minor { background: var(--color-minor-active); color: white; }
+        .btn-lesson-minor:hover { background: #d35400; }
+        .btn-lesson-minor:disabled { background: #555; cursor: not-allowed; opacity: 0.7; }
+
+        .status-group {
+            display: flex; gap: 20px;
+        }
+
+        .status-indicator { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background-color: #555; transition: 0.3s; }
+        .dot.active { background-color: var(--color-active); box-shadow: 0 0 8px var(--color-active); }
+
+        /* Info Panel */
+        .info-panel {
+            display: flex; justify-content: space-around;
+            width: 100%; max-width: 900px; margin-bottom: 20px;
+            background: var(--panel-bg); padding: 20px; border-radius: 12px;
+            min-height: 100px;
+        }
+        .scale-box { text-align: center; flex: 1; padding: 10px; border-radius: 8px; }
+        .scale-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; opacity: 0.7; }
+        .scale-name { font-size: 2.5rem; font-weight: bold; }
+        .major-color { color: var(--color-major-active); }
+        .minor-color { color: var(--color-minor-active); }
+        .relationship-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #666; }
+
+        /* Keyboard Container */
+        .keyboard-wrapper {
+            width: 100%; max-width: 950px; overflow-x: auto;
+            padding-bottom: 20px; background: #222;
+            border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .piano {
+            position: relative; display: flex; height: 240px;
+            padding: 10px 0 0 0; user-select: none; min-width: 800px;
+            justify-content: center;
+        }
+        .key {
+            position: relative; cursor: pointer; border-radius: 0 0 4px 4px;
+            transition: transform 0.1s, background-color 0.2s;
+            display: flex; align-items: flex-end; justify-content: center;
+            padding-bottom: 10px; font-size: 0.75rem; font-weight: bold; color: #777;
+        }
+        .key-white {
+            width: 45px; height: 220px; background: var(--key-white);
+            border: 1px solid var(--key-border); border-top: none; z-index: 1;
+            margin-right: -1px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .key-black {
+            width: 32px; height: 130px; background: var(--key-black);
+            z-index: 2; margin-left: -16px; margin-right: -16px;
+            color: #555; padding-bottom: 8px; box-shadow: 1px 2px 4px rgba(0,0,0,0.4);
+        }
+
+        /* Hierarchy of Highlights */
+        .key-white:not(.key-major-root):not(.key-minor-root).active, 
+        .key-black:not(.key-major-root):not(.key-minor-root).active { 
+            background: var(--color-active) !important; 
+            color: white !important; 
+            transform: translateY(2px); 
+            z-index: 10; 
+        }
+
+        .key-major-root { background: var(--color-major-root) !important; color: white !important; }
+        .key-white.key-major-root { border-bottom: 6px solid #154360; z-index: 3; }
+        .key-black.key-major-root { border-bottom: 6px solid #154360; z-index: 3; }
+        .key-major-root.active { background: var(--color-major-active) !important; transform: translateY(2px); z-index: 10; }
+
+        .key-minor-root { background: var(--color-minor-root) !important; color: white !important; }
+        .key-white.key-minor-root { border-bottom: 6px solid #9c4700; z-index: 4; }
+        .key-black.key-minor-root { border-bottom: 6px solid #9c4700; z-index: 4; }
+        .key-minor-root.active { background: var(--color-minor-active) !important; transform: translateY(2px); z-index: 10; }
+
+        /* 4. NEON LESSON CLASSES */
+        .lesson-active-major {
+            background: var(--color-major-active) !important;
+            color: #000 !important;
+            transform: translateY(2px);
+            z-index: 20;
+            box-shadow: 0 0 15px var(--color-major-active);
+        }
+        
+        .lesson-active-minor {
+            background: var(--color-minor-active) !important;
+            color: #fff !important;
+            transform: translateY(2px);
+            z-index: 20;
+            box-shadow: 0 0 15px var(--color-minor-active);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .info-panel { flex-direction: column; gap: 10px; }
+            .relationship-arrow { transform: rotate(90deg); height: 20px; }
+            .key-white { width: 32px; height: 180px; }
+            .key-black { width: 22px; height: 110px; margin-left: -11px; margin-right: -11px; }
+            .piano { height: 200px; }
+            .tutor-text { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><b>Major & Minor Relative Chords</b></h1>
+        <p class="subtitle">Select mode (Major or Minor) and explore the relationship.</p>
+    </header>
+
+    <main>
+        <!-- Mode Switch -->
+        <div class="mode-switch">
+            <div id="mode-major" class="mode-option active" onclick="setMode('major')">Major Keys</div>
+            <div id="mode-minor" class="mode-option" onclick="setMode('minor')">Minor Keys</div>
+        </div>
+
+        <!-- Tutor Section -->
+        <div class="tutor-panel">
+            <div class="tutor-title">🎓 Theory Lesson</div>
+            <div id="tutor-text" class="tutor-text">
+                Select a key below to begin.
+            </div>
+            
+            <div class="key-selector" id="key-selector">
+                <!-- Buttons injected via JS -->
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="midi-btn" class="btn-main">Enable MIDI & Sound</button>
+            
+            <div class="status-group">
+                <button id="major-lesson-btn" class="btn-lesson btn-lesson-major">▶ Play Major Lesson</button>
+                <button id="minor-lesson-btn" class="btn-lesson btn-lesson-minor">▶ Play Minor Lesson</button>
+            </div>
+            
+            <div class="status-group">
+                <div class="status-indicator">
+                    <div id="midi-dot" class="dot"></div>
+                    <span id="midi-status">Audio Off</span>
+                </div>
+                <div class="status-indicator">
+                    <span>Input: <strong id="last-note">--</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Display -->
+        <div class="info-panel">
+            <div class="scale-box">
+                <div class="scale-label">Major Key</div>
+                <div class="scale-name major-color" id="major-name">--</div>
+            </div>
+            <div class="relationship-arrow">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"></path></svg>
+            </div>
+            <div class="scale-box">
+                <div class="scale-label">Relative Minor</div>
+                <div class="scale-name minor-color" id="minor-name">--</div>
+            </div>
+        </div>
+
+        <!-- Keyboard -->
+        <div class="keyboard-wrapper">
+            <div id="piano" class="piano"></div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * Music Theory Data
+         * Indexed by Major Key Name
+         */
+        const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        
+        // Enharmonic Map to fix Flat keys
+        const NOTE_TO_INDEX = {
+            'C': 0, 'C#': 1, 'Db': 1,
+            'D': 2, 'D#': 3, 'Eb': 3,
+            'E': 4,
+            'F': 5, 'F#': 6, 'Gb': 6,
+            'G': 7, 'G#': 8, 'Ab': 8,
+            'A': 9, 'A#': 10, 'Bb': 10,
+            'B': 11
+        };
+
+        // Theory Data (Major Keys)
+        // 'notes' contains the Natural Minor scale notes
+        const THEORY_DATA = [
+            { name: 'C', relative: 'A', signature: 'no sharps or flats', notes: 'A, B, C, D, E, F, G' },
+            { name: 'C#', relative: 'A#', signature: '7 sharps', notes: 'A#, B#, C#, D#, E#, F#, G#' },
+            // { name: 'Db', ... } REMOVED
+            { name: 'D', relative: 'B', signature: '2 sharps (F#, C#)', notes: 'B, C#, D, E, F#, G, A' },
+            { name: 'Eb', relative: 'C', signature: '3 flats (Bb, Eb, Ab)', notes: 'C, D, Eb, F, G, Ab, Bb' },
+            { name: 'E', relative: 'C#', signature: '4 sharps (F#, C#, G#, D#)', notes: 'C#, D#, E, F#, G#, A, B' },
+            { name: 'F', relative: 'D', signature: 'one flat: B-flat', notes: 'D, E, F, G, A, B-flat, C' },
+            { name: 'F#', relative: 'D#', signature: '6 sharps', notes: 'D#, E#, F#, G#, A#, B, C#' },
+            { name: 'G', relative: 'E', signature: 'one sharp: F#', notes: 'E, F#, G, A, B, C, D' },
+            { name: 'Ab', relative: 'F', signature: '4 flats (Bb, Eb, Ab, Db)', notes: 'F, G, Ab, Bb, C, Db, Eb' },
+            { name: 'A', relative: 'F#', signature: '3 sharps (F#, C#, G#)', notes: 'F#, G#, A, B, C#, D, E' },
+            { name: 'Bb', relative: 'G', signature: '2 flats (Bb, Eb)', notes: 'G, A, Bb, C, D, Eb, F' },
+            { name: 'B', relative: 'G#', signature: '5 sharps', notes: 'G#, A#, B, C#, D#, E, F#' }
+        ];
+
+        // Intervals for Scales (8 notes)
+        const MAJOR_INTERVALS = [0, 2, 4, 5, 7, 9, 11, 12]; 
+        const MINOR_INTERVALS = [0, 2, 3, 5, 7, 8, 10, 12]; 
+
+        const RELATIVE_MINOR_OFFSET = 9; 
+
+        /**
+         * Audio Engine
+         */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        const Synth = {
+            playTone: function(midiNote) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                const frequency = 440 * Math.pow(2, (midiNote - 69) / 12);
+                osc.type = 'triangle';
+                osc.frequency.value = frequency;
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.3, now + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.0); 
+                osc.start(now);
+                osc.stop(now + 1.0);
+            }
+        };
+
+        /**
+         * App State
+         */
+        let midiAccess = null;
+        let activeNotes = new Set();
+        let detectedMajorRoot = null;
+        let detectedMinorRoot = null;
+        let currentTutorKey = null;
+        let isLessonPlaying = false;
+        let appMode = 'major'; // 'major' or 'minor'
+
+        // DOM Elements
+        const pianoEl = document.getElementById('piano');
+        const midiBtn = document.getElementById('midi-btn');
+        const majorLessonBtn = document.getElementById('major-lesson-btn');
+        const minorLessonBtn = document.getElementById('minor-lesson-btn');
+        const midiStatus = document.getElementById('midi-status');
+        const midiDot = document.getElementById('midi-dot');
+        const majorNameEl = document.getElementById('major-name');
+        const minorNameEl = document.getElementById('minor-name');
+        const lastNoteEl = document.getElementById('last-note');
+        const tutorTextEl = document.getElementById('tutor-text');
+        const keySelectorEl = document.getElementById('key-selector');
+
+        /**
+         * UI Initialization
+         */
+        function initPiano() {
+            const startNote = 48; // C3
+            const endNote = 84;   // C6
+            pianoEl.innerHTML = '';
+            
+            for (let i = startNote; i <= endNote; i++) {
+                const noteNameIndex = i % 12;
+                const isBlack = [1, 3, 6, 8, 10].includes(noteNameIndex);
+                const octave = Math.floor(i / 12) - 1;
+                const noteName = NOTE_NAMES_SHARP[noteNameIndex];
+                
+                const key = document.createElement('div');
+                key.dataset.note = i;
+                key.dataset.noteIndex = noteNameIndex; 
+                
+                if (isBlack) {
+                    key.className = 'key key-black';
+                } else {
+                    key.className = 'key key-white';
+                    key.textContent = noteName;
+                }
+                
+                key.addEventListener('mousedown', () => handleNoteOn(i));
+                key.addEventListener('mouseup', () => handleNoteOff(i));
+                key.addEventListener('mouseleave', () => handleNoteOff(i));
+                
+                pianoEl.appendChild(key);
+            }
+        }
+
+        function initKeySelector() {
+            // Generate buttons based on keys (C, C#, etc)
+            THEORY_DATA.forEach(data => {
+                const btn = document.createElement('button');
+                btn.className = 'key-btn';
+                btn.textContent = data.name;
+                btn.onclick = () => startTutor(data.name);
+                keySelectorEl.appendChild(btn);
+            });
+        }
+
+        function setMode(mode) {
+            appMode = mode;
+            document.getElementById('mode-major').className = mode === 'major' ? 'mode-option active' : 'mode-option';
+            document.getElementById('mode-minor').className = mode === 'minor' ? 'mode-option active' : 'mode-option';
+            
+            if (currentTutorKey) {
+                startTutor(currentTutorKey); 
+            }
+        }
+
+        /**
+         * FIX: Helper for Eb, Ab, Bb, F, G, and C
+         * Handles the Index -> Name conversion ensuring Flat names are used where appropriate.
+         */
+        function getCorrectName(index) {
+            // Indices 8 (Ab), 10 (Bb), 1 (Eb) need to map to Flat names.
+            // NOTE_NAMES_SHARP gives Sharps. We want Flats for these specific indices.
+            if (index === 8) return 'Ab'; // Instead of G#
+            if (index === 10) return 'Bb'; // Instead of A#
+            if (index === 1) return 'Eb'; // Instead of D#
+            if (index === 3) return 'Eb'; // For "C" Minor -> "Eb" Major
+            return NOTE_NAMES_SHARP[index]; // Default to Sharps
+        }
+
+        function getTheoryData(noteName) {
+            if (appMode === 'major') {
+                // Direct lookup
+                return THEORY_DATA.find(d => d.name === noteName);
+            } else {
+                // Minor Mode: Calculate Relative Major Index
+                const targetIndex = NOTE_TO_INDEX[noteName];
+                if (targetIndex === undefined) return null;
+
+                const relativeMajorIndex = (targetIndex - 9 + 12) % 12;
+                
+                // Use helper to get correct Flat name (Ab, Bb) instead of Sharp (G#, A#)
+                const relativeMajorName = getCorrectName(relativeMajorIndex);
+                
+                // Find the button name corresponding to this index (using Sharps)
+                const relativeMajorNameBtn = getCorrectName(relativeMajorIndex); // Helper again for button matching
+                
+                // Find the theory entry for this Major Name
+                return THEORY_DATA.find(d => d.name === relativeMajorName);
+            }
+        }
+
+        /**
+         * Tutor Logic (Handles Major & Minor Modes)
+         */
+        function startTutor(rootNoteName) {
+            currentTutorKey = rootNoteName;
+            const entry = getTheoryData(rootNoteName);
+            
+            if (!entry) {
+                tutorTextEl.innerHTML = `<span style="color: #e74c3c;">Key not available in list.</span>`;
+                return;
+            }
+
+            // Determine Major and Minor names based on Mode
+            let majorName, minorName;
+
+            if (appMode === 'major') {
+                majorName = entry.name;
+                minorName = entry.relative;
+            } else {
+                // In Minor Mode, selected note is the Minor Key
+                // entry.name is the Relative Major (e.g., Eb)
+                // entry.relative is the selected note (e.g., C)
+                // To ensure the button text matches what we clicked, we treat the clicked note as the Minor Name
+                
+                // We need to find the text representation of the note user clicked
+                // Since the user clicked 'C', 'Eb', 'F', 'G' etc.
+                // We just display entry.name (Major) and entry.relative (Minor).
+                
+                // But visually, we want the "Selected Minor" to be the label user clicked.
+                majorName = entry.name; 
+                minorName = entry.relative; 
+            }
+
+            let html = '';
+            // Text logic: Always describe the Minor Key in the "To play..." section
+            
+            if (appMode === 'major') {
+                html = `The relative key of <span class="text-highlight-major" style="color:var(--color-major-active)">${majorName} Major</span> is <span class="text-highlight-minor" style="color:var(--color-minor-active)">${minorName} Minor</span>. They share same key signature, which has <span style="color:var(--color-major-root); font-weight:bold;">${entry.signature}</span>. To play <span class="text-highlight-minor" style="color:var(--color-minor-active)">${minorName} Minor</span>, start on ${minorName} and play the notes <span class="text-highlight-minor" style="color:var(--color-minor-active)">${entry.notes}</span>.`;
+            } else {
+                html = `The relative key of <span class="text-highlight-minor" style="color:var(--color-minor-active)">${minorName} Minor</span> is <span class="text-highlight-major" style="color:var(--color-major-active)">${majorName} Major</span>. They share same key signature, which has <span style="color:var(--color-minor-root); font-weight:bold;">${entry.signature}</span>. To play <span class="text-highlight-minor" style="color:var(--color-minor-active)">${minorName} Minor</span>, start on ${minorName} and play the notes <span class="text-highlight-minor" style="color:var(--color-minor-active)">${entry.notes}</span>.`;
+            }
+            
+            tutorTextEl.innerHTML = html;
+
+            document.querySelectorAll('.key-btn').forEach(b => b.classList.remove('active-tutor'));
+            const btns = Array.from(document.querySelectorAll('.key-btn'));
+            const activeBtn = btns.find(b => b.textContent === rootNoteName);
+            if(activeBtn) activeBtn.classList.add('active-tutor');
+
+            // Pass the Major Name for highlighting setup
+            demoScale(majorName, minorName);
+        }
+
+        function demoScale(majorName, minorName) {
+            const targetIndex = NOTE_TO_INDEX[majorName]; 
+            if (targetIndex === undefined) return;
+
+            let targetMidi = null;
+
+            const keys = document.querySelectorAll('.key');
+            for (let key of keys) {
+                const keyIndex = parseInt(key.dataset.noteIndex);
+                const midiNote = parseInt(key.dataset.note);
+
+                if (keyIndex === targetIndex && midiNote >= 48 && midiNote <= 72) {
+                    targetMidi = midiNote;
+                    break;
+                }
+            }
+
+            if (targetMidi !== null) {
+                setScale(majorName, targetMidi);
+                
+                Synth.playTone(targetMidi);
+                const majorKey = document.querySelector(`.key[data-note="${detectedMajorRoot}"]`);
+                if(majorKey) {
+                    majorKey.classList.add('active');
+                    setTimeout(() => majorKey.classList.remove('active'), 600);
+                }
+
+                setTimeout(() => {
+                    Synth.playTone(detectedMinorRoot);
+                    const minorKey = document.querySelector(`.key[data-note="${detectedMinorRoot}"]`);
+                    if(minorKey) {
+                        minorKey.classList.add('active');
+                        setTimeout(() => minorKey.classList.remove('active'), 600);
+                    }
+                }, 700);
+            }
+        }
+
+        /**
+         * Scale Highlighting Logic
+         */
+        function setScale(majorName, majorMidi) {
+            // Calculate relative minor based on the Major MIDI root
+            // Note: majorName here is "Selected Major" if in Major mode,
+            // or "Relative Major" if in Minor mode. 
+            // Logic remains: Root + 9 = Relative Minor.
+            
+            detectedMajorRoot = majorMidi;
+            detectedMinorRoot = majorMidi + RELATIVE_MINOR_OFFSET;
+
+            document.querySelectorAll('.key-major-root, .key-minor-root').forEach(el => {
+                el.classList.remove('key-major-root', 'key-minor-root');
+            });
+
+            const majorKey = document.querySelector(`.key[data-note="${detectedMajorRoot}"]`);
+            const minorKey = document.querySelector(`.key[data-note="${detectedMinorRoot}"]`);
+
+            if (majorKey) majorKey.classList.add('key-major-root');
+            if (minorKey) minorKey.classList.add('key-minor-root');
+
+            updateTextDisplay();
+        }
+
+        function updateTextDisplay() {
+            if (!detectedMajorRoot) return;
+
+            const rootIdx = detectedMajorRoot % 12;
+            const minorIdx = detectedMinorRoot % 12;
+            
+            majorNameEl.textContent = `${NOTE_NAMES_SHARP[rootIdx]} Major`;
+            minorNameEl.textContent = `${NOTE_NAMES_SHARP[minorIdx]} Minor`;
+        }
+
+        function handleNoteOn(note) {
+            if (activeNotes.has(note) || isLessonPlaying) return; 
+            activeNotes.add(note);
+            Synth.playTone(note);
+
+            const keyEl = document.querySelector(`.key[data-note="${note}"]`);
+            if (keyEl) keyEl.classList.add('active');
+
+            const nameIdx = note % 12;
+            const oct = Math.floor(note / 12) - 1;
+            lastNoteEl.textContent = NOTE_NAMES_SHARP[nameIdx] + oct;
+        }
+
+        function handleNoteOff(note) {
+            activeNotes.delete(note);
+            if (!isLessonPlaying) {
+                const keyEl = document.querySelector(`.key[data-note="${note}"]`);
+                if (keyEl) keyEl.classList.remove('active');
+            }
+        }
+
+        /**
+         * Play Lesson Function (Unified for Major/Minor)
+         */
+        async function playLesson(playMajor) {
+            if (!detectedMajorRoot) {
+                alert("Please select a Key first.");
+                return;
+            }
+
+            if (isLessonPlaying) return;
+
+            isLessonPlaying = true;
+            
+            // Disable both buttons
+            majorLessonBtn.disabled = true;
+            minorLessonBtn.disabled = true;
+            majorLessonBtn.textContent = "Playing...";
+            minorLessonBtn.textContent = "Playing...";
+
+            // Select Root and Intervals based on choice
+            const root = playMajor ? detectedMajorRoot : detectedMinorRoot;
+            const intervals = playMajor ? MAJOR_INTERVALS : MINOR_INTERVALS;
+
+            // Calculate notes
+            const scaleNotes = intervals.map(interval => root + interval);
+
+            // Select the specific NEON class based on Scale Type
+            const neonClass = playMajor ? 'lesson-active-major' : 'lesson-active-minor';
+
+            const noteDuration = 600; 
+
+            for (let midiNote of scaleNotes) {
+                // 1. Audio
+                Synth.playTone(midiNote);
+
+                // 2. Visual Highlight with NEON CLASS
+                const keyEl = document.querySelector(`.key[data-note="${midiNote}"]`);
+                if (keyEl) keyEl.classList.add(neonClass);
+
+                // 3. Wait
+                await new Promise(resolve => setTimeout(resolve, noteDuration));
+
+                // 4. Turn off highlight
+                if (keyEl) keyEl.classList.remove(neonClass);
+            }
+
+            isLessonPlaying = false;
+            
+            // Re-enable buttons
+            majorLessonBtn.disabled = false;
+            minorLessonBtn.disabled = false;
+            majorLessonBtn.textContent = "▶ Play Major Lesson";
+            minorLessonBtn.textContent = "▶ Play Minor Lesson";
+        }
+
+        /**
+         * MIDI Setup
+         */
+        async function enableMIDI() {
+            try {
+                if (audioCtx.state === 'suspended') await audioCtx.resume();
+                midiAccess = await navigator.requestMIDIAccess();
+                
+                midiStatus.textContent = "Audio & MIDI Ready";
+                midiStatus.style.color = "var(--color-active)";
+                midiDot.classList.add('active');
+                midiBtn.disabled = true;
+                midiBtn.textContent = "Active";
+
+                const inputs = midiAccess.inputs.values();
+                for (let input of inputs) input.onmidimessage = onMIDIMessage;
+
+            } catch (err) {
+                console.error(err);
+                if (audioCtx.state === 'running') {
+                    midiStatus.textContent = "Audio Ready (No MIDI)";
+                    midiDot.classList.add('active');
+                } else {
+                    tutorTextEl.innerHTML = "MIDI access denied. Use mouse or touch only.";
+                }
+            }
+        }
+
+        function onMIDIMessage(message) {
+            const command = message.data[0];
+            const note = message.data[1];
+            const velocity = (message.data.length > 2) ? message.data[2] : 0;
+            
+            const isNoteOn = (command & 0xf0) === 0x90 && velocity > 0;
+            const isNoteOff = (command & 0xf0) === 0x80 || ((command & 0xf0) === 0x90 && velocity === 0);
+
+            if (isNoteOn) handleNoteOn(note);
+            else if (isNoteOff) handleNoteOff(note);
+        }
+
+        midiBtn.addEventListener('click', enableMIDI);
+        majorLessonBtn.addEventListener('click', () => playLesson(true));
+        minorLessonBtn.addEventListener('click', () => playLesson(false));
+        
+        initPiano();
+        initKeySelector();
+
+    </script>
+</body>
+</html>
